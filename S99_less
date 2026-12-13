@@ -4,4 +4,13 @@ which bat > /dev/null 2>&1
 if [[ $? -eq 0 ]]
 then
     alias less="bat --paging=always"
+    return
 fi
+
+which batcat > /dev/null 2>&1
+if [[ $? -eq 0 ]]
+then
+    alias less="batcat --paging=always"
+    return
+fi
+
