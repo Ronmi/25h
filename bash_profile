@@ -2,7 +2,7 @@ PATH="${HOME}/bin/composer:${HOME}/bin/cargo:${HOME}/bin/node:${HOME}/bin/yarn:$
 
 export PATH
 
-if [[ "$TERM" != "dumb" ]]
+if [ "$TERM" != "dumb" ]
 then
     export GPG_TTY="$(tty)"
 fi
