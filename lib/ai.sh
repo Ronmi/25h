@@ -4,6 +4,13 @@
 loadlib node
 loadlib _lib
 
+if [[ -d "${HOME}/.grok" ]]
+then
+  export PATH="$HOME/.grok/bin:$PATH"
+  fpath=(~/.grok/completions/zsh $fpath)
+  hash -r
+fi
+
 _ai_cmd="${_ai_cmd_name:=ai}"
 _set_helper "$_ai_cmd" AI _run_ai_cmd
 
@@ -20,6 +27,8 @@ Available commands:
             Run 'antigravity'
     d, codex
             Run 'codex'
+    k, grok
+            Run 'grok' (grok build)
     help
             Show this help message
 
@@ -55,6 +64,20 @@ function _ai_helper_check_gemini() {
         echo 'failed.'
         echo
         echo "Failed to install Gemini CLI. Please install the Gemini CLI manually."
+        return 1
+    fi
+    echo "done."
+}
+
+function _ai_helper_check_grok() {
+    which grok >/dev/null 2>&1 && return 0
+    echo -n 'Installing Grok Build ... '
+    curl -fsSL https://x.ai/cli/install.sh | bash
+    if [[ $? -ne 0 ]]
+    then
+        echo 'failed.'
+        echo
+        echo "Failed to install Grok Build. Please install the Grok Build manually."
         return 1
     fi
     echo "done."
@@ -119,6 +142,11 @@ function _run_ai_cmd() {
             _ai_helper_check_codex || return 1
             _ai_helper_exec codex "$@"
             ;;
+        k|grok)
+            _ai_helper_check_grok || return 1
+            # grok build seems to handle my environment properly
+            grok "$@"
+            ;;
         help)
             _ai_helper_usage
             ;;
@@ -143,6 +171,8 @@ function _ai_helper_completions() {
             'a:Run Antigravity CLI'
             'agy:Run Antigravity CLI'
             'd:Run Codex CLI'
+            'grok:Run Grok Build'
+            'k:Run Grok Build'
             'codex:Run Codex CLI'
             'help:Show this help message'
         )
